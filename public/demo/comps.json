@@ -1,0 +1,269 @@
+{
+ "patch": "bản test",
+ "updated": "2026-12-07",
+ "comps": [
+  {
+   "id": "demo-phap-su",
+   "name": "Pháp Sư Tia Sáng",
+   "tier": "S",
+   "difficulty": "Trung bình",
+   "style": "Lên 8",
+   "units": [
+    {
+     "id": "TFT19_Van",
+     "row": 3,
+     "col": 0,
+     "carry": true,
+     "items": [
+      "TFT_Item_JeweledGauntlet",
+      "TFT_Item_BlueBuff",
+      "TFT_Item_ArchangelsStaff"
+     ]
+    },
+    {
+     "id": "TFT19_Tam",
+     "row": 3,
+     "col": 6,
+     "carry": true,
+     "items": [
+      "TFT_Item_RabadonsDeathcap",
+      "TFT_Item_SpearofShojin"
+     ]
+    },
+    {
+     "id": "TFT19_Uyen",
+     "row": 3,
+     "col": 1
+    },
+    {
+     "id": "TFT19_Ha",
+     "row": 2,
+     "col": 2
+    },
+    {
+     "id": "TFT19_Ngoc",
+     "row": 0,
+     "col": 3,
+     "items": [
+      "TFT_Item_WarmogsArmor",
+      "TFT_Item_BrambleVest",
+      "TFT_Item_DragonsClaw"
+     ]
+    },
+    {
+     "id": "TFT19_Giang",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "TFT19_Linh",
+     "row": 0,
+     "col": 4
+    },
+    {
+     "id": "TFT19_Quan",
+     "row": 0,
+     "col": 5
+    }
+   ],
+   "augments": [
+    "Lõi kinh tế",
+    "Lõi tộc Pháp Sư"
+   ],
+   "plan": {
+    "early": "Giữ Bình, Giang, Hà; gom Gậy và Nước mắt cho chủ lực.",
+    "mid": "Lên cấp 7 ở 3-2, roll nhẹ tìm Ngọc 2★.",
+    "late": "Lên 8 ở 4-2, roll tìm Vân và Tâm, ghép đủ 4 Pháp Sư + 2 Hộ Vệ."
+   },
+   "when": [
+    "Đầu game có sẵn Gậy phép hoặc Nước mắt",
+    "Ít người cùng theo Pháp Sư"
+   ]
+  },
+  {
+   "id": "demo-xa-thu",
+   "name": "Xạ Thủ Hàng Sau",
+   "tier": "S",
+   "difficulty": "Dễ",
+   "style": "Roll lv7",
+   "units": [
+    {
+     "id": "TFT19_Tri",
+     "row": 3,
+     "col": 0,
+     "carry": true,
+     "items": [
+      "TFT_Item_GuinsoosRageblade",
+      "TFT_Item_InfinityEdge",
+      "TFT_Item_LastWhisper"
+     ]
+    },
+    {
+     "id": "TFT19_Nam",
+     "row": 3,
+     "col": 6,
+     "carry": true,
+     "items": [
+      "TFT_Item_GiantSlayer",
+      "TFT_Item_RedBuff"
+     ]
+    },
+    {
+     "id": "TFT19_Son",
+     "row": 0,
+     "col": 3,
+     "items": [
+      "TFT_Item_SunfireCape",
+      "TFT_Item_GargoyleStoneplate"
+     ]
+    },
+    {
+     "id": "TFT19_Khoi",
+     "row": 3,
+     "col": 1
+    },
+    {
+     "id": "TFT19_Cuc",
+     "row": 3,
+     "col": 5
+    },
+    {
+     "id": "TFT19_Hung",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "TFT19_An",
+     "row": 0,
+     "col": 4
+    }
+   ],
+   "plan": {
+    "early": "Chơi chuỗi thắng với Cúc, Khôi, Sơn.",
+    "mid": "Lên 7 ở 4-1, roll tới khi Trí và Nam 2★.",
+    "late": "Thêm Xuân nếu ra, giữ đội hình 4 Xạ Thủ."
+   },
+   "when": [
+    "Có nhiều Cung đầu game"
+   ]
+  },
+  {
+   "id": "demo-ho-ve",
+   "name": "Hộ Vệ Thép",
+   "tier": "A",
+   "difficulty": "Dễ",
+   "style": "Lật nhanh 1★→3★",
+   "units": [
+    {
+     "id": "TFT19_Hung",
+     "row": 0,
+     "col": 3,
+     "carry": true,
+     "items": [
+      "TFT_Item_TitansResolve",
+      "TFT_Item_BrambleVest",
+      "TFT_Item_WarmogsArmor"
+     ]
+    },
+    {
+     "id": "TFT19_Linh",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "TFT19_Giang",
+     "row": 0,
+     "col": 4
+    },
+    {
+     "id": "TFT19_An",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "TFT19_Son",
+     "row": 3,
+     "col": 0,
+     "carry": true,
+     "items": [
+      "TFT_Item_GiantSlayer",
+      "TFT_Item_InfinityEdge"
+     ]
+    },
+    {
+     "id": "TFT19_Tu",
+     "row": 0,
+     "col": 5
+    },
+    {
+     "id": "TFT19_Quan",
+     "row": 3,
+     "col": 6
+    }
+   ],
+   "plan": {
+    "early": "Giữ cặp An, Giang, Linh.",
+    "mid": "Ở cấp 5–6 roll đến khi Hưng và Linh 3★.",
+    "late": "Lên 8, thêm Tú và Long cho mốc 6 Hộ Vệ."
+   }
+  },
+  {
+   "id": "demo-sat-thu",
+   "name": "Sát Thủ Bóng Đêm",
+   "tier": "B",
+   "difficulty": "Khó",
+   "style": "Roll lv7",
+   "units": [
+    {
+     "id": "TFT19_Thao",
+     "row": 3,
+     "col": 0,
+     "carry": true,
+     "items": [
+      "TFT_Item_EdgeofNight",
+      "TFT_Item_InfinityEdge",
+      "TFT_Item_Bloodthirster"
+     ]
+    },
+    {
+     "id": "TFT19_Phong",
+     "row": 3,
+     "col": 6,
+     "carry": true
+    },
+    {
+     "id": "TFT19_Khoi",
+     "row": 3,
+     "col": 1
+    },
+    {
+     "id": "TFT19_Duy",
+     "row": 3,
+     "col": 5
+    },
+    {
+     "id": "TFT19_Tu",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "id": "TFT19_Hung",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "TFT19_Mai",
+     "row": 0,
+     "col": 4
+    }
+   ],
+   "plan": {
+    "mid": "Roll lv7 tìm Thảo 2★.",
+    "late": "Đặt sát thủ hai góc để nhảy vào hàng sau đối thủ."
+   },
+   "when": [
+    "Đối thủ nhiều chủ lực đứng góc"
+   ]
+  }
+ ]
+}

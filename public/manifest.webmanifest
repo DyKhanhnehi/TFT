@@ -1,0 +1,17 @@
+{
+  "name": "Bàn Cờ Meta – Đội hình TFT",
+  "short_name": "Bàn Cờ Meta",
+  "description": "Tra cứu đội hình, xếp đội và ghép đồ cho TFT mobile",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0E1220",
+  "theme_color": "#0E1220",
+  "lang": "vi",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
