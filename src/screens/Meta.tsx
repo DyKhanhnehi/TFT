@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { AppCtx } from '../App';
 import type { Comp, Tier } from '../data/types';
 import { Hex, Icon } from '../components/ui';
+import { pct, timeAgo } from '../data/stats';
 
 const FILTERS: { label: string; test: (c: Comp) => boolean }[] = [
   { label: 'Tất cả', test: () => true },
@@ -20,7 +21,7 @@ const TIER_NOTE: Record<Tier, string> = {
 };
 
 export function MetaScreen({ ctx }: { ctx: AppCtx }) {
-  const { data, comps, auto, pinned } = ctx;
+  const { data, comps, auto, pinned, stats, statComps } = ctx;
   const [q, setQ] = useState('');
   const [f, setF] = useState(0);
   const champs = useMemo(() => new Map(data.champions.map((c) => [c.id, c])), [data]);
@@ -36,9 +37,9 @@ export function MetaScreen({ ctx }: { ctx: AppCtx }) {
     });
   };
 
-  const all = [...comps, ...auto];
+  const all = [...statComps, ...comps, ...auto];
   const pinnedComps = pinned.map((id) => all.find((c) => c.id === id)).filter((c): c is Comp => !!c && match(c));
-  const visible = comps.filter(match);
+  const visible = [...statComps, ...comps].filter(match);
   const autoVisible = auto.filter(match);
 
   const exportMine = async () => {
@@ -72,7 +73,9 @@ export function MetaScreen({ ctx }: { ctx: AppCtx }) {
               {units.map((u) => <Hex key={u.id} champ={champs.get(u.id)} size={32} carry={u.carry} />)}
             </span>
             <span className="row">
-              {c.source !== 'auto' && <span className="chip">{c.difficulty}</span>}
+              {c.stats && <span className="chip" style={{ color: c.stats.avg <= 4.2 ? '#5AD19A' : 'var(--text-2)' }}>Hạng {c.stats.avg.toFixed(2)}</span>}
+              {c.stats && <span className="chip">Top 4 {pct(c.stats.top4)}</span>}
+              {c.source !== 'auto' && c.source !== 'stats' && <span className="chip">{c.difficulty}</span>}
               <span className="chip teal">{c.style}</span>
               {c.source === 'local' && <span className="chip gold">Của tôi</span>}
             </span>
@@ -109,8 +112,19 @@ export function MetaScreen({ ctx }: { ctx: AppCtx }) {
 
       <div>
         <h1 className="title">Đội hình mạnh nhất</h1>
-        <p className="sub">Chạm để xem chi tiết · ★ để ghim lên đầu</p>
+        <p className="sub">
+          {statComps.length > 0 && stats
+            ? `Từ ${stats.matches.toLocaleString('vi-VN')} trận Cao Thủ+ · cập nhật ${timeAgo(stats.updated)} · ★ để ghim`
+            : 'Chạm để xem chi tiết · ★ để ghim lên đầu'}
+        </p>
       </div>
+
+      {data.partial && (
+        <div className="card" style={{ padding: 12, fontSize: 12, lineHeight: 1.55, color: 'var(--text-2)', borderColor: '#4A3F22' }}>
+          Đang dùng dữ liệu Set {data.setNumber} từ Riot (Data Dragon). Riot chưa công bố tộc/hệ của từng tướng nên
+          chưa đếm được tộc/hệ và chưa có gợi ý tự động. App sẽ tự bổ sung khi Community Dragon cập nhật.
+        </div>
+      )}
 
       <input className="search" type="search" placeholder="Tìm đội hình, tướng, tộc/hệ…" aria-label="Tìm kiếm"
         value={q} onChange={(e) => setQ(e.target.value)} />
@@ -139,7 +153,7 @@ export function MetaScreen({ ctx }: { ctx: AppCtx }) {
         );
       })}
 
-      {comps.length === 0 && (
+      {comps.length === 0 && statComps.length === 0 && (
         <div className="card empty">
           Chưa có đội hình meta cho bản này.<br />
           Vào <b>Xếp đội</b> để tạo rồi bấm <b>Lưu</b>, hoặc thêm vào file <code>public/comps.json</code>.
@@ -162,7 +176,7 @@ export function MetaScreen({ ctx }: { ctx: AppCtx }) {
 
       <p className="sub" style={{ fontSize: 11, lineHeight: 1.5, textAlign: 'center' }}>
         Bàn Cờ Meta là app do người hâm mộ làm, không được Riot Games bảo trợ hay xác nhận. Hình ảnh và dữ liệu trò chơi
-        thuộc Riot Games, lấy qua Community Dragon.
+        thuộc Riot Games, lấy qua Data Dragon và Community Dragon.
       </p>
     </main>
   );

@@ -45,11 +45,11 @@ export function ItemIcon({ item, size = 32 }: { item?: Item; size?: number }) {
 
 export function TraitChip({ t }: { t: ActiveTrait }) {
   const c = traitColor(t);
-  const goal = t.level === 0 ? t.next : t.trait.breakpoints[t.level] ?? t.trait.breakpoints[t.level - 1];
+  const goal = t.level === 0 ? t.next : t.trait.breakpoints[t.level];
   return (
     <span className={`trait${t.level === 0 ? ' off' : ''}`} style={{ background: c.bg, color: c.fg }} title={t.trait.desc}>
       {t.trait.icon && <TraitIcon src={t.trait.icon} dark={t.level > 0} />}
-      {t.trait.name} {t.count}/{goal ?? t.count}
+      {t.trait.name} {goal ? `${t.count}/${goal}` : t.count}
     </span>
   );
 }
@@ -77,6 +77,7 @@ export const Icon = {
   meta: () => (<svg width="22" height="22" viewBox="0 0 24 24" {...S} aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3" /></svg>),
   board: () => (<svg width="22" height="22" viewBox="0 0 24 24" {...S} aria-hidden="true"><path d="M12 2l4 2.3v4.6L12 11 8 8.9V4.3zM7 11l4 2.3v4.6L7 20l-4-2.1v-4.6zM17 11l4 2.3v4.6L17 20l-4-2.1v-4.6z" /></svg>),
   sword: () => (<svg width="22" height="22" viewBox="0 0 24 24" {...S} aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2" /></svg>),
+  chart: () => (<svg width="22" height="22" viewBox="0 0 24 24" {...S} aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>),
   back: () => (<svg width="20" height="20" viewBox="0 0 24 24" {...S} strokeWidth={2} aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>),
   chevron: () => (<svg width="18" height="18" viewBox="0 0 24 24" {...S} stroke="#8A93AD" strokeWidth={2} aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>),
   star: ({ on }: { on?: boolean }) => (<svg width="20" height="20" viewBox="0 0 24 24" {...S} fill={on ? 'currentColor' : 'none'} aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg>),

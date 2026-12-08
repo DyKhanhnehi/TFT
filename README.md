@@ -73,6 +73,29 @@ Mỗi đội hình trong `public/comps.json` có dạng:
 
 Mục **Gợi ý tự động theo tộc/hệ** do app tự ghép từ tộc/hệ, **không phải số liệu meta**. Dùng để tham khảo khi chưa có đội hình.
 
+## 4b. Số liệu meta tự động (như MetaTFT)
+
+Workflow `.github/workflows/collect.yml` chạy 4 lần mỗi ngày:
+
+1. Lấy người chơi Thách Đấu → Cao Thủ ở NA, EUW, EUNE, KR, VN2 (Riot API).
+2. Tải trận xếp hạng 3 ngày gần nhất, bỏ trận đã tải.
+3. Tổng hợp: đội hình, tướng, trang bị (có biến động thứ hạng), tộc/hệ theo mốc, nâng cấp theo 2-1 / 3-2 / 4-2.
+4. Tự suy ra tộc/hệ của từng tướng và mốc kích hoạt từ trận (bù cho Data Dragon Set 19).
+5. Ghi `public/stats/latest.json`, commit và deploy lại app.
+
+Cần secret `RIOT_API_KEY`: repo › Settings › Secrets and variables › Actions › New repository secret.
+Chưa có secret thì workflow vẫn chạy nhưng bỏ qua bước thu thập.
+Chạy tay: tab Actions › "Thu thập số liệu meta" › Run workflow.
+
+Không làm được (giới hạn của Riot API / iOS): theo dõi trong trận, đội hình đầu trận (giai đoạn 2–5).
+
+Kiểm thử trên máy với Riot API giả:
+```bash
+node scripts/mock/server.mjs 8787
+RIOT_API_KEY=TEST-KEY RIOT_BASE=http://localhost:8787 RATE_LIMITS=40:1,400:10 MAX_MINUTES=1 node scripts/collect.mjs
+```
+(Nhớ xoá `data/` và `public/stats/latest.json` sinh ra từ dữ liệu giả trước khi commit.)
+
 ## 5. Cấu trúc code
 
 ```
@@ -80,6 +103,12 @@ src/
   data/parse.ts      rút gọn file JSON Community Dragon (set mới nhất, tướng, tộc/hệ, đồ)
   data/gameData.ts   tải dữ liệu, lưu trên máy, tự tải lại sau 6 giờ
   data/comps.ts      đếm tộc/hệ, gợi ý tự động, mã chia sẻ link
+  data/ddragon.ts    dữ liệu Set mới từ Data Dragon của Riot
+  data/stats.ts      đọc số liệu meta, khớp mã, bổ sung tộc/hệ
+  screens/Rankings   bảng xếp hạng Tướng / Trang bị / Tộc hệ / Nâng cấp
+scripts/
+  collect.mjs        thu thập trận qua Riot API (chạy trong GitHub Actions)
+  aggregate.mjs      tổng hợp số liệu
   screens/           Meta, CompDetail, Planner, Items
   components/        Board (bàn cờ 4x7), Hex, ItemIcon, TraitChip, Sheet
 public/

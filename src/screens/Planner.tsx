@@ -177,6 +177,10 @@ export function Planner({ ctx, seed }: { ctx: AppCtx; seed: { comp: Comp; n: num
         </div>
       )}
 
+      {data.partial && units.length > 0 && (
+        <p className="sub" style={{ margin: 0 }}>Set {data.setNumber}: chưa có dữ liệu tộc/hệ của tướng, phần đếm tộc/hệ sẽ hiện khi dữ liệu đầy đủ.</p>
+      )}
+
       {traits.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <span className="h2" style={{ fontSize: 13 }}>Tộc / hệ</span>

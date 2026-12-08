@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DEMO, fetchGameData, isStale, readCachedData } from './data/gameData';
 import { autoComps, decodeComp, fetchCompsFile } from './data/comps';
+import { enrichData, fetchStats, statsComps } from './data/stats';
 import { KEYS, load, save } from './data/storage';
-import type { Comp, CompsFile, GameData } from './data/types';
+import type { Comp, CompsFile, GameData, Stats } from './data/types';
 import { Icon } from './components/ui';
 import { MetaScreen } from './screens/Meta';
 import { CompDetail } from './screens/CompDetail';
 import { Planner } from './screens/Planner';
 import { ItemsScreen } from './screens/Items';
+import { Rankings } from './screens/Rankings';
 
-export type Tab = 'meta' | 'planner' | 'items';
+export type Tab = 'meta' | 'ranks' | 'planner' | 'items';
 interface Nav { tab: Tab; compId?: string | null }
 
 export interface AppCtx {
   data: GameData;
+  stats: Stats | null;
+  statComps: Comp[];
   comps: Comp[]; // file + của tôi
   auto: Comp[];
   pinned: string[];
@@ -33,7 +37,8 @@ export interface AppCtx {
 
 export default function App() {
   const [locale, setLocaleState] = useState<string>(() => load(KEYS.locale, 'vi_vn'));
-  const [data, setData] = useState<GameData | null>(() => readCachedData(load(KEYS.locale, 'vi_vn')));
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [rawData, setData] = useState<GameData | null>(() => readCachedData(load(KEYS.locale, 'vi_vn')));
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [file, setFile] = useState<CompsFile | null>(null);
@@ -64,6 +69,7 @@ export default function App() {
     const cached = readCachedData(locale);
     if (!cached || isStale(cached)) refresh(locale);
     fetchCompsFile().then(setFile);
+    fetchStats().then(setStats);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -93,7 +99,9 @@ export default function App() {
     const fromFile = (file?.comps || []).map((c) => ({ ...c, source: 'file' as const }));
     return [...fromFile, ...myComps];
   }, [file, myComps]);
-  const auto = useMemo(() => (data ? autoComps(data) : []), [data]);
+  const data = useMemo(() => (rawData ? enrichData(rawData, stats) : null), [rawData, stats]);
+  const statComps = useMemo(() => (data ? statsComps(stats, data) : []), [data, stats]);
+  const auto = useMemo(() => (data && statComps.length === 0 ? autoComps(data) : []), [data, statComps]);
 
   if (!data) {
     return (
@@ -118,6 +126,8 @@ export default function App() {
 
   const ctx: AppCtx = {
     data,
+    stats,
+    statComps,
     comps,
     auto,
     pinned,
@@ -152,7 +162,7 @@ export default function App() {
     refreshing,
   };
 
-  const allComps = [...comps, ...auto];
+  const allComps = [...statComps, ...comps, ...auto];
   const openComp = nav.tab === 'meta' && nav.compId ? allComps.find((c) => c.id === nav.compId) : undefined;
 
   return (
@@ -164,12 +174,14 @@ export default function App() {
       )}
       {nav.tab === 'meta' && !openComp && <MetaScreen ctx={ctx} />}
       {openComp && <CompDetail ctx={ctx} comp={openComp} onBack={() => setNav({ tab: 'meta' })} />}
+      {nav.tab === 'ranks' && <Rankings ctx={ctx} />}
       {nav.tab === 'planner' && <Planner ctx={ctx} seed={plannerSeed} />}
       {nav.tab === 'items' && <ItemsScreen ctx={ctx} />}
 
       <nav className="tabbar" aria-label="Điều hướng chính">
         <div className="tabbar-in">
-          <button className={`tab${nav.tab === 'meta' ? ' on' : ''}`} onClick={() => setNav({ tab: 'meta' })}><Icon.meta />Meta</button>
+          <button className={`tab${nav.tab === 'meta' ? ' on' : ''}`} onClick={() => setNav({ tab: 'meta' })}><Icon.meta />Đội hình</button>
+          <button className={`tab${nav.tab === 'ranks' ? ' on' : ''}`} onClick={() => setNav({ tab: 'ranks' })}><Icon.chart />Xếp hạng</button>
           <button className={`tab${nav.tab === 'planner' ? ' on' : ''}`} onClick={() => setNav({ tab: 'planner' })}><Icon.board />Xếp đội</button>
           <button className={`tab${nav.tab === 'items' ? ' on' : ''}`} onClick={() => setNav({ tab: 'items' })}><Icon.sword />Ghép đồ</button>
         </div>

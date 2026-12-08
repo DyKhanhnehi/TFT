@@ -142,8 +142,13 @@ export function parseCDragon(raw: Raw, locale: string): GameData {
       return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.name.localeCompare(b.name);
     });
 
+  const augments: Item[] = allItems
+    .filter((it) => it && it.isAugment && it.name && (String(it.apiName).startsWith(`TFT${setNumber}_`) || String(it.apiName).startsWith('TFT_')))
+    .map((it) => ({ id: it.apiName, name: it.name, icon: assetUrl(it.icon), desc: cleanDesc(it.desc, it.effects) }));
+
   return {
     setNumber,
+    augments,
     setName: set.name || `Set ${setNumber}`,
     locale,
     fetchedAt: Date.now(),
@@ -151,6 +156,7 @@ export function parseCDragon(raw: Raw, locale: string): GameData {
     traits,
     components,
     items,
+    source: 'cdragon',
   };
 }
 

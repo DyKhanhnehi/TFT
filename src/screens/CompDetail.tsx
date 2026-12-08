@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import { resolver, prettify } from '../data/stats';
 import type { AppCtx } from '../App';
 import type { Comp } from '../data/types';
 import { countTraits, encodeComp, shareOrCopy } from '../data/comps';
+import { pct } from '../data/stats';
 import { Board } from '../components/Board';
 import { Hex, Icon, ItemIcon, TraitChip, boardCellSize } from '../components/ui';
 
@@ -20,6 +22,20 @@ export function CompDetail({ ctx, comp, onBack }: { ctx: AppCtx; comp: Comp; onB
     await shareOrCopy(url, comp.name, ctx.toast);
   };
   const [confirmDel, setConfirmDel] = useState(false);
+  const [augStage, setAugStage] = useState(-1);
+  const [augAll, setAugAll] = useState(false);
+  const findAug = useMemo(() => resolver(data.augments || []), [data]);
+  const augRows = (comp.augs || [])
+    .map((a) => {
+      const st = augStage >= 0 ? a.stages[augStage] : null;
+      return augStage >= 0 ? (st ? { id: a.id, games: st.games, avg: st.avg, delta: st.delta } : null) : { id: a.id, games: a.games, avg: a.avg, delta: a.delta };
+    })
+    .filter((a): a is { id: string; games: number; avg: number; delta: number } => !!a)
+    .sort((x, y) => {
+      const base = comp.stats?.avg ?? 4.5;
+      const sx = (x.games * x.avg + 10 * base) / (x.games + 10), sy = (y.games * y.avg + 10 * base) / (y.games + 10);
+      return sx - sy;
+    });
 
   const stages: [string, string | undefined, string][] = [
     ['Đầu game', comp.plan?.early, 'var(--teal)'],
@@ -45,11 +61,20 @@ export function CompDetail({ ctx, comp, onBack }: { ctx: AppCtx; comp: Comp; onB
           <h1 className="title" style={{ fontSize: 23 }}>{comp.name}</h1>
         </div>
         <div className="row">
-          {comp.source !== 'auto' && <span className="chip">{comp.difficulty}</span>}
+          {comp.source !== 'auto' && comp.source !== 'stats' && <span className="chip">{comp.difficulty}</span>}
           <span className="chip teal">{comp.style}</span>
           {comp.source === 'auto' && <span className="chip gold">Gợi ý tự động, chưa phải meta</span>}
         </div>
       </section>
+
+      {comp.stats && (
+        <div className="stat-grid">
+          {[['Hạng TB', comp.stats.avg.toFixed(2)], ['Top 4', pct(comp.stats.top4)], ['Thắng', pct(comp.stats.win)], ['Tỉ lệ chọn', pct(comp.stats.pick)]].map(([l, v]) => (
+            <div key={l} className="stat-box"><div className="l">{l}</div><div className="v">{v}</div></div>
+          ))}
+        </div>
+      )}
+      {comp.stats && <p className="sub" style={{ marginTop: -8 }}>{comp.stats.games.toLocaleString('vi-VN')} bàn cờ · cấp TB {comp.stats.level}</p>}
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <h2 className="h2">Vị trí đứng cuối game</h2>
@@ -82,6 +107,38 @@ export function CompDetail({ ctx, comp, onBack }: { ctx: AppCtx; comp: Comp; onB
               </div>
             );
           })}
+        </section>
+      )}
+
+      {comp.augs && comp.augs.length > 0 && (
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <h2 className="h2">Nâng cấp hợp đội hình</h2>
+          <div className="pills" role="group" aria-label="Vòng chọn nâng cấp">
+            {['Tất cả', '2-1', '3-2', '4-2'].map((l, i) => (
+              <button key={l} className={`pill${augStage === i - 1 ? ' on' : ''}`} aria-pressed={augStage === i - 1} onClick={() => setAugStage(i - 1)}>{l}</button>
+            ))}
+          </div>
+          <div className="card" style={{ overflow: 'hidden' }}>
+            <div className="aug-row aug-head"><span>Nâng cấp</span><span>Hạng TB</span><span>So với bài</span><span>Số trận</span></div>
+            {(augAll ? augRows : augRows.slice(0, 8)).map((a) => {
+              const it = findAug(a.id);
+              return (
+                <div key={a.id} className="aug-row">
+                  <span className="rank-name"><ItemIcon item={it || { id: a.id, name: prettify(a.id), icon: '', desc: '' }} size={28} /><span>{it?.name || prettify(a.id)}</span></span>
+                  <span className="num" style={{ fontWeight: 700, color: 'var(--text)' }}>{a.avg.toFixed(2)}</span>
+                  <span className="num" style={{ fontWeight: 700, color: a.delta <= 0 ? '#5AD19A' : '#F28B82' }}>{a.delta > 0 ? '+' : ''}{a.delta.toFixed(2)}</span>
+                  <span className="num">{a.games.toLocaleString('vi-VN')}</span>
+                </div>
+              );
+            })}
+            {augRows.length === 0 && <div className="empty">Chưa đủ trận ở vòng này.</div>}
+          </div>
+          {augRows.length > 8 && (
+            <button className="btn" onClick={() => setAugAll(!augAll)}>{augAll ? 'Thu gọn' : `Xem tất cả ${augRows.length} nâng cấp`}</button>
+          )}
+          <p className="sub" style={{ margin: 0, fontSize: 11 }}>
+            "So với bài": chọn nâng cấp này thì hạng TB của đội hình tốt hơn (âm, màu xanh) hay kém hơn (dương, màu đỏ) bình thường. Nâng cấp ít trận được xếp thận trọng hơn.
+          </p>
         </section>
       )}
 
