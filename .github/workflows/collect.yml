@@ -1,0 +1,64 @@
+name: Thu thập số liệu meta
+
+# Chạy 4 lần mỗi ngày. Cần secret RIOT_API_KEY (Settings › Secrets and variables › Actions).
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: 'Thời gian thu thập tối đa (phút)'
+        default: '45'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Thu thập trận và tổng hợp
+        env:
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+          MAX_MINUTES: ${{ github.event.inputs.minutes || '45' }}
+          REGIONS: na1,euw1,eun1,kr,vn2
+        run: node scripts/collect.mjs
+      - name: Lưu số liệu vào repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p data public/stats
+          git add -A data public/stats
+          if git diff --cached --quiet; then
+            echo "Không có số liệu mới."
+          else
+            git commit -m "Cập nhật số liệu meta $(date -u +'%Y-%m-%d %H:%M') UTC"
+            git pull --rebase --autostash
+            git push
+          fi
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: collect
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
