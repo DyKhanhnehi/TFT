@@ -34,6 +34,7 @@ export interface GameData {
   components: Item[];
   items: Item[]; // đồ hoàn chỉnh
   augments?: Item[];
+  allItems?: Item[]; // mọi đồ (cả Ấn, Ánh Sáng, Tạo Tác) để tra tên/ảnh
   source?: 'cdragon' | 'ddragon' | 'demo';
   partial?: boolean; // true = thiếu tộc/hệ của tướng (Data Dragon Set 19)
 }

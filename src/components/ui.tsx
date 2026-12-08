@@ -4,7 +4,7 @@ import type { ActiveTrait } from '../data/comps';
 import { traitColor } from '../data/comps';
 
 export const COST_COLOR: Record<number, string> = {
-  1: 'var(--c1)', 2: 'var(--c2)', 3: 'var(--c3)', 4: 'var(--c4)', 5: 'var(--c5)', 6: 'var(--teal)',
+  1: 'var(--c1)', 2: 'var(--c2)', 3: 'var(--c3)', 4: 'var(--c4)', 5: 'var(--c5)', 6: 'var(--teal)', 7: '#F28BD0', 8: '#F28BD0',
 };
 
 /** Ảnh có dự phòng: lỗi tải (mất mạng, sai link) thì hiện chữ thay thế. */

@@ -13,6 +13,21 @@ const SEGS: { key: Seg; label: string }[] = [
   { key: 'augs', label: 'Nâng cấp' },
 ];
 
+const ITEM_KINDS = [
+  { key: 'normal', label: 'Thường' },
+  { key: 'radiant', label: 'Ánh Sáng' },
+  { key: 'artifact', label: 'Tạo Tác' },
+  { key: 'emblem', label: 'Ấn' },
+  { key: 'other', label: 'Khác' },
+];
+function itemKind(id: string): string {
+  if (/radiant/i.test(id)) return 'radiant';
+  if (/artifact|ornn/i.test(id)) return 'artifact';
+  if (/emblem/i.test(id)) return 'emblem';
+  if (/component|shield|support|consumable|tactician|crown|spatula|fryingpan/i.test(id)) return 'other';
+  return 'normal';
+}
+
 interface Row { id: string; name: string; icon: ReactNode; s: Stat & { delta?: number }; extra?: ReactNode; cost?: number }
 
 export function Rankings({ ctx }: { ctx: AppCtx }) {
@@ -25,7 +40,8 @@ export function Rankings({ ctx }: { ctx: AppCtx }) {
   const [open, setOpen] = useState<Row | null>(null);
 
   const findChamp = useMemo(() => resolver(data.champions), [data]);
-  const findItem = useMemo(() => resolver([...data.items, ...data.components]), [data]);
+  const findItem = useMemo(() => resolver([...data.items, ...data.components, ...(data.allItems || [])]), [data]);
+  const [kind, setKind] = useState('normal');
   const findTrait = useMemo(() => resolver(data.traits), [data]);
   const findAug = useMemo(() => resolver(data.augments || []), [data]);
 
@@ -59,6 +75,7 @@ export function Rankings({ ctx }: { ctx: AppCtx }) {
         extra: <span style={{ color: s.delta <= 0 ? '#5AD19A' : '#F28B82', fontWeight: 700 }}>{s.delta > 0 ? '+' : ''}{s.delta.toFixed(2)}</span>,
       };
     });
+    rows = rows.filter((r) => itemKind(r.id) === kind);
   } else if (seg === 'traits') {
     rows = stats.traits.map((s) => {
       const t = findTrait(s.id);
@@ -118,6 +135,18 @@ export function Rankings({ ctx }: { ctx: AppCtx }) {
               {n}
             </button>
           ))}
+        </div>
+      )}
+      {seg === 'items' && (
+        <div className="pills" role="group" aria-label="Loại đồ">
+          {ITEM_KINDS.map((k) => (
+            <button key={k.key} className={`pill${kind === k.key ? ' on' : ''}`} aria-pressed={kind === k.key} onClick={() => setKind(k.key)}>{k.label}</button>
+          ))}
+        </div>
+      )}
+      {seg === 'augs' && stats.augments.length === 0 && (
+        <div className="card empty">
+          Trận Set 19 Riot trả về chưa kèm dữ liệu nâng cấp. Script đã được cập nhật để tự dò lại ở lần chạy tới.
         </div>
       )}
       {seg === 'augs' && (

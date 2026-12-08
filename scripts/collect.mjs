@@ -139,6 +139,7 @@ async function main() {
   const newIds = [];
   const dayAggs = new Map(); // "set/day" → agg
   let fetched = 0, kept = 0;
+  let sampleSaved = false;
 
   // Gom server theo vùng định tuyến (mỗi vùng có hạn mức riêng nên chạy song song)
   const byRoute = new Map();
@@ -175,6 +176,10 @@ async function main() {
       const m = await riot(route, `/tft/match/v1/matches/${id}`);
       if (!m) continue;
       fetched += 1;
+      if (!sampleSaved) {
+        sampleSaved = true;
+        await saveSample(m).catch(() => {});
+      }
       seen.add(id);
       newIds.push(id);
       const cm = compactMatch(m, platform);
@@ -208,6 +213,26 @@ async function main() {
   }
 
   await buildLatest();
+}
+
+/** Lưu cấu trúc 1 trận mẫu (đã bỏ thông tin người chơi) để kiểm tra Riot có đổi định dạng không */
+async function saveSample(m) {
+  const strip = (o) => {
+    if (Array.isArray(o)) return o.slice(0, 3).map(strip);
+    if (o && typeof o === 'object') {
+      const out = {};
+      for (const [k, v] of Object.entries(o)) {
+        if (/puuid|riotId|gameName|tagLine|summoner/i.test(k)) continue;
+        out[k] = strip(v);
+      }
+      return out;
+    }
+    return o;
+  };
+  const p0 = m?.info?.participants?.[0] || {};
+  const sample = { infoKeys: Object.keys(m?.info || {}), participantKeys: Object.keys(p0), participant: strip(p0) };
+  await fs.mkdir(DATA, { recursive: true });
+  await fs.writeFile(path.join(DATA, 'sample-match.json'), JSON.stringify(sample, null, 1));
 }
 
 function* interleave(players) {

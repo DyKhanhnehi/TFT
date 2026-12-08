@@ -18,6 +18,20 @@ function inc(obj, key, place) {
   return e;
 }
 
+/** Lấy nâng cấp của người chơi. Riot từng đổi tên trường nên dò nhiều kiểu. */
+export function findAugments(p) {
+  for (const k of ['augments', 'augmentNames', 'augment_names', 'augmentIds', 'augment_ids']) {
+    if (Array.isArray(p?.[k]) && p[k].length) return p[k].map((a) => (typeof a === 'string' ? a : a?.name || a?.id || a?.apiName)).filter(Boolean);
+  }
+  // dò mảng bất kỳ có phần tử chứa chữ "Augment"
+  for (const [k, v] of Object.entries(p || {})) {
+    if (!Array.isArray(v) || !v.length || k === 'units' || k === 'traits') continue;
+    const ids = v.map((a) => (typeof a === 'string' ? a : a?.name || a?.id || a?.apiName)).filter((x) => typeof x === 'string');
+    if (ids.length && ids.some((x) => /augment/i.test(x))) return ids;
+  }
+  return [];
+}
+
 /** Rút gọn 1 trận từ TFT-MATCH-V1 (chỉ giữ thứ cần cho thống kê, không giữ tên/PUUID người chơi). */
 export function compactMatch(m, region) {
   const info = m?.info || {};
@@ -31,7 +45,7 @@ export function compactMatch(m, region) {
     boards: (info.participants || []).map((p) => ({
       place: Number(p.placement) || 8,
       level: Number(p.level) || 0,
-      augments: Array.isArray(p.augments) ? p.augments.filter(Boolean) : [],
+      augments: findAugments(p),
       traits: (p.traits || []).map((t) => ({
         id: t.name, n: Number(t.num_units) || 0, tier: Number(t.tier_current) || 0, total: Number(t.tier_total) || 0,
       })),
@@ -194,6 +208,7 @@ export function finalize(agg, { updated = new Date().toISOString(), regions } = 
   const B = Math.max(1, agg.boards);
   const stat = (e) => ({ games: e.n, avg: r(e.p / e.n, 2), top4: r(e.t4 / e.n), win: r(e.w / e.n), pick: r(e.n / B, 4) });
   const minGames = Math.max(10, Math.round(B * 0.0005));
+  const minItemGames = Math.max(25, Math.round(B * 0.0015));
 
   const champAvg = {};
   for (const [id, e] of Object.entries(agg.champ)) champAvg[id] = e.p / e.n;
@@ -217,7 +232,7 @@ export function finalize(agg, { updated = new Date().toISOString(), regions } = 
     for (const [iid, x] of Object.entries(items)) (itemChamps[iid] = itemChamps[iid] || []).push([cid, x]);
   }
   const items = Object.entries(agg.item)
-    .filter(([, e]) => e.n >= minGames)
+    .filter(([, e]) => e.n >= minItemGames)
     .map(([id, e]) => {
       const list = itemChamps[id] || [];
       let n = 0, d = 0;

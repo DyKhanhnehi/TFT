@@ -76,7 +76,7 @@ export function parseCDragon(raw: Raw, locale: string): GameData {
   const champions: Champion[] = (set.champions || [])
     .filter(
       (c: Raw) =>
-        c && c.apiName && c.name && c.cost >= 1 && c.cost <= 6 &&
+        c && c.apiName && c.name && c.cost >= 1 && c.cost <= 10 &&
         Array.isArray(c.traits) && c.traits.length > 0 && !BAD_NAME.test(c.apiName)
     )
     .map((c: Raw) => ({
@@ -146,9 +146,14 @@ export function parseCDragon(raw: Raw, locale: string): GameData {
     .filter((it) => it && it.isAugment && it.name && (String(it.apiName).startsWith(`TFT${setNumber}_`) || String(it.apiName).startsWith('TFT_')))
     .map((it) => ({ id: it.apiName, name: it.name, icon: assetUrl(it.icon), desc: cleanDesc(it.desc, it.effects) }));
 
+  const allItemsOut: Item[] = allItems
+    .filter((it) => it && !it.isAugment && it.name && it.apiName && (String(it.apiName).startsWith('TFT_Item_') || String(it.apiName).startsWith(`TFT${setNumber}_`)))
+    .map(toItem);
+
   return {
     setNumber,
     augments,
+    allItems: allItemsOut,
     setName: set.name || `Set ${setNumber}`,
     locale,
     fetchedAt: Date.now(),

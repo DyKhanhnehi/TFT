@@ -99,7 +99,7 @@ export async function fetchDDragon(locale: string): Promise<GameData> {
   const itemsEn: Raw = loc === 'en_US' ? itemsRaw : await file('tft-item', 'en_US').catch(() => itemsRaw);
 
   const champions: Champion[] = Object.values<Raw>(champsRaw.data || {})
-    .filter((c) => c && c.id && c.name && Number(c.cost ?? c.tier) >= 1 && Number(c.cost ?? c.tier) <= 6)
+    .filter((c) => c && c.id && c.name && Number(c.cost ?? c.tier) >= 1 && Number(c.cost ?? c.tier) <= 10)
     .map((c) => ({
       id: c.id,
       name: c.name,
@@ -154,6 +154,7 @@ export async function fetchDDragon(locale: string): Promise<GameData> {
     components,
     items: items.sort((a, b) => a.name.localeCompare(b.name)),
     augments,
+    allItems: Object.values<Raw>(itemsRaw.data || {}).filter((it) => it && it.id && it.name).map((it) => toItem(it)),
     source: 'ddragon',
     partial: true,
   };

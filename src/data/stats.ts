@@ -79,7 +79,7 @@ export function statsComps(stats: Stats | null, data: GameData): Comp[] {
   if (!stats || stats.set !== data.setNumber) return [];
   const findChamp = resolver(data.champions);
   const findTrait = resolver(data.traits);
-  const findItem = resolver<Item>([...data.items, ...data.components]);
+  const findItem = resolver<Item>([...data.items, ...data.components, ...(data.allItems || [])]);
   const list = stats.comps.filter((c) => c.units.length >= 4);
   const out = list.map((c, i) => {
     const units = c.units.map((u) => ({ u, champ: findChamp(u.id) })).filter((x): x is { u: typeof x.u; champ: Champion } => !!x.champ);

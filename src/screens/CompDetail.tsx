@@ -10,7 +10,7 @@ import { Hex, Icon, ItemIcon, TraitChip, boardCellSize } from '../components/ui'
 export function CompDetail({ ctx, comp, onBack }: { ctx: AppCtx; comp: Comp; onBack: () => void }) {
   const { data } = ctx;
   const champs = useMemo(() => new Map(data.champions.map((c) => [c.id, c])), [data]);
-  const items = useMemo(() => new Map(data.items.map((i) => [i.id, i])), [data]);
+  const items = useMemo(() => new Map([...(data.allItems || []), ...data.items].map((i) => [i.id, i])), [data]);
   const traits = countTraits(comp.units.map((u) => u.id), data);
   const withItems = comp.units.filter((u) => u.carry || (u.items && u.items.length));
   const isPinned = ctx.pinned.includes(comp.id);
