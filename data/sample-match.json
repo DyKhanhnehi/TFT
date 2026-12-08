@@ -1,0 +1,101 @@
+{
+ "infoKeys": [
+  "endOfGameResult",
+  "gameCreation",
+  "gameId",
+  "game_datetime",
+  "matchId",
+  "game_length",
+  "game_version",
+  "mapId",
+  "participants",
+  "product_id",
+  "queueId",
+  "queue_id",
+  "tft_game_type",
+  "tft_set_core_name",
+  "tft_set_number"
+ ],
+ "participantKeys": [
+  "companion",
+  "gold_left",
+  "last_round",
+  "level",
+  "missions",
+  "placement",
+  "players_eliminated",
+  "puuid",
+  "riotIdGameName",
+  "riotIdTagline",
+  "time_eliminated",
+  "total_damage_to_players",
+  "units",
+  "traits",
+  "win"
+ ],
+ "participant": {
+  "companion": {
+   "content_ID": "9089b01c-2045-4a7b-80c2-5690c31ebf89",
+   "item_ID": 110006,
+   "skin_ID": 0,
+   "species": ""
+  },
+  "gold_left": 51,
+  "last_round": 34,
+  "level": 9,
+  "missions": {
+   "PlayerScore2": 198
+  },
+  "placement": 1,
+  "players_eliminated": 0,
+  "time_eliminated": 2033.0160394981503,
+  "total_damage_to_players": 0,
+  "units": [
+   {
+    "character_id": "DA_Taric19",
+    "itemNames": [],
+    "name": "",
+    "rarity": 0,
+    "tier": 3
+   },
+   {
+    "character_id": "DA_Gnar19",
+    "itemNames": [],
+    "name": "",
+    "rarity": 0,
+    "tier": 2
+   },
+   {
+    "character_id": "DA_Yorick19",
+    "itemNames": [],
+    "name": "",
+    "rarity": 3,
+    "tier": 2
+   }
+  ],
+  "traits": [
+   {
+    "name": "DA_Renegade19",
+    "num_units": 2,
+    "style": 1,
+    "tier_current": 1,
+    "tier_total": 4
+   },
+   {
+    "name": "DA_DemonVision19",
+    "num_units": 3,
+    "style": 1,
+    "tier_current": 1,
+    "tier_total": 4
+   },
+   {
+    "name": "DA_Juggernaut19",
+    "num_units": 4,
+    "style": 2,
+    "tier_current": 2,
+    "tier_total": 3
+   }
+  ],
+  "win": true
+ }
+}
