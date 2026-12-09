@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEMO, fetchGameData, isStale, readCachedData } from './data/gameData';
 import { autoComps, decodeComp, fetchCompsFile } from './data/comps';
 import { enrichData, fetchStats, statsComps } from './data/stats';
@@ -10,6 +10,20 @@ import { CompDetail } from './screens/CompDetail';
 import { Planner } from './screens/Planner';
 import { ItemsScreen } from './screens/Items';
 import { Rankings } from './screens/Rankings';
+
+/** So file JS của trang đang chạy với bản mới nhất trên máy chủ. */
+async function hasNewAppVersion(): Promise<boolean> {
+  try {
+    const current = document.querySelector<HTMLScriptElement>('script[type="module"][src*="assets/"]')?.getAttribute('src');
+    if (!current) return false; // đang chạy bản phát triển
+    const res = await fetch(`./index.html?v=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) return false;
+    const m = (await res.text()).match(/src="([^"]*assets\/[^"]+\.js)"/);
+    return !!m && m[1] !== current;
+  } catch {
+    return false;
+  }
+}
 
 export type Tab = 'meta' | 'ranks' | 'planner' | 'items';
 interface Nav { tab: Tab; compId?: string | null }
@@ -86,6 +100,43 @@ export default function App() {
   }, []);
 
   useEffect(() => { save(KEYS.nav, nav); }, [nav]);
+
+  // Tự cập nhật: mỗi 10 phút, và mỗi lần quay lại app từ nền (không cần tắt hẳn app)
+  const [, setTick] = useState(0);
+  const lastCheck = useRef(Date.now());
+  useEffect(() => {
+    const check = async (force = false) => {
+      if (!force && Date.now() - lastCheck.current < 30_000) return;
+      lastCheck.current = Date.now();
+      setTick((t) => t + 1); // cập nhật các dòng "… phút trước"
+      // 1. Có bản app mới trên GitHub Pages thì tải lại trang
+      if (await hasNewAppVersion()) { location.reload(); return; }
+      // 2. Số liệu meta mới
+      const s = await fetchStats();
+      if (s) {
+        setStats((prev) => {
+          if (prev && prev.updated === s.updated) return prev;
+          if (prev) toast('Đã cập nhật số liệu mới');
+          return s;
+        });
+      }
+      fetchCompsFile().then((f) => f && setFile(f));
+      // 3. Dữ liệu tướng/đồ (Riot đổi patch)
+      const cached = readCachedData(locale);
+      if (!cached || isStale(cached)) refresh(locale);
+    };
+    const onVisible = () => { if (document.visibilityState === 'visible') check(); };
+    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') check(true); }, 10 * 60 * 1000);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    window.addEventListener('pageshow', onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+      window.removeEventListener('pageshow', onVisible);
+    };
+  }, [locale, refresh, toast]);
 
   const setLocale = (l: string) => {
     setLocaleState(l);

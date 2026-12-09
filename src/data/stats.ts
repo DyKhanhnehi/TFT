@@ -5,7 +5,7 @@ import type { Champion, Comp, GameData, Item, Stats, Tier, Trait } from './types
 
 export async function fetchStats(): Promise<Stats | null> {
   try {
-    const res = await fetch(DEMO ? './demo/stats.json' : './stats/latest.json', { cache: 'no-cache' });
+    const res = await fetch(DEMO ? './demo/stats.json' : `./stats/latest.json?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' });
     if (!res.ok) return null;
     const s = (await res.json()) as Stats;
     return Array.isArray(s.champions) ? s : null;
