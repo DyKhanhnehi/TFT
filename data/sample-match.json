@@ -35,64 +35,71 @@
  ],
  "participant": {
   "companion": {
-   "content_ID": "9089b01c-2045-4a7b-80c2-5690c31ebf89",
-   "item_ID": 110006,
+   "content_ID": "d7e673eb-37fd-4605-bc30-70050f81ccc6",
+   "item_ID": 7019,
    "skin_ID": 0,
    "species": ""
   },
-  "gold_left": 51,
-  "last_round": 34,
-  "level": 9,
+  "gold_left": 1,
+  "last_round": 35,
+  "level": 10,
   "missions": {
-   "PlayerScore2": 198
+   "PlayerScore2": 210
   },
   "placement": 1,
   "players_eliminated": 0,
-  "time_eliminated": 2033.0160394981503,
+  "time_eliminated": 2152.167473670095,
   "total_damage_to_players": 0,
   "units": [
    {
-    "character_id": "DA_Taric19",
-    "itemNames": [],
+    "character_id": "DA_Rell19",
+    "itemNames": [
+     "DA_Crownguard",
+     "DA_TitansResolve"
+    ],
     "name": "",
-    "rarity": 0,
-    "tier": 3
-   },
-   {
-    "character_id": "DA_Gnar19",
-    "itemNames": [],
-    "name": "",
-    "rarity": 0,
+    "rarity": 4,
     "tier": 2
    },
    {
-    "character_id": "DA_Yorick19",
+    "character_id": "DA_TwistedFate19",
+    "itemNames": [
+     "DA_LastWhisper",
+     "DA_GuinsoosRageblade",
+     "DA_RabadonsDeathcap"
+    ],
+    "name": "",
+    "rarity": 4,
+    "tier": 2
+   },
+   {
+    "character_id": "DA_Galio19",
     "itemNames": [],
     "name": "",
-    "rarity": 3,
+    "rarity": 2,
     "tier": 2
    }
   ],
   "traits": [
    {
-    "name": "DA_Renegade19",
+    "name": "DA_Hitmaker19",
     "num_units": 2,
     "style": 1,
     "tier_current": 1,
-    "tier_total": 4
+    "tier_total": 2
    },
    {
-    "name": "DA_DemonVision19",
-    "num_units": 3,
+    "name": "DA_Bodyguard19",
+    "num_units": 2,
     "style": 1,
     "tier_current": 1,
-    "tier_total": 4
+    "tier_total": 3
    },
    {
-    "name": "DA_Juggernaut19",
-    "num_units": 4,
-    "style": 2,
-    "tier_current": 2,
+    "name": "DA_Frontman19",
+    "num_units": 2,
+    "style": 1,
+    "tier_current": 1,
     "tier_total": 3
    }
   ],
