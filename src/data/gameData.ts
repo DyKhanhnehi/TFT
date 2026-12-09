@@ -5,7 +5,7 @@ import type { GameData } from './types';
 export const DEMO = import.meta.env.VITE_DEMO === '1';
 const SOURCE = (locale: string) =>
   DEMO ? './demo/cdragon.json' : `https://raw.communitydragon.org/latest/cdragon/tft/${locale}.json`;
-const CACHE_KEY = (locale: string) => `bcm-data-v2-${DEMO ? 'demo-' : ''}${locale}`;
+const CACHE_KEY = (locale: string) => `bcm-data-v3-${DEMO ? 'demo-' : ''}${locale}`;
 const MAX_AGE = 6 * 60 * 60 * 1000; // 6 giờ thì tải lại ngầm
 
 export function readCachedData(locale: string): GameData | null {

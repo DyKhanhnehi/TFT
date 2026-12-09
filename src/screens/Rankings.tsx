@@ -25,6 +25,7 @@ function itemKind(id: string): string {
   if (/artifact|ornn/i.test(id)) return 'artifact';
   if (/emblem/i.test(id)) return 'emblem';
   if (/component|shield|support|consumable|tactician|crown|spatula|fryingpan/i.test(id)) return 'other';
+  if (/[a-z]\d{2}(_|$)/i.test(id)) return 'other'; // đồ riêng của tộc/hệ trong set (vd. Heavenscale19_…)
   return 'normal';
 }
 
@@ -146,7 +147,8 @@ export function Rankings({ ctx }: { ctx: AppCtx }) {
       )}
       {seg === 'augs' && stats.augments.length === 0 && (
         <div className="card empty">
-          Trận Set 19 Riot trả về chưa kèm dữ liệu nâng cấp. Script đã được cập nhật để tự dò lại ở lần chạy tới.
+          Từ Set 19, dữ liệu trận Riot cung cấp không còn ghi nâng cấp người chơi đã chọn, nên chưa thống kê được phần này.
+          Script vẫn tự dò mỗi lần chạy: khi Riot thêm lại, bảng này và phần nâng cấp theo đội hình sẽ tự hiện.
         </div>
       )}
       {seg === 'augs' && (
